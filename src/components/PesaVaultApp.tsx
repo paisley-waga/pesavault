@@ -1,0 +1,418 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import {
+  Activity,
+  ArrowUpRight,
+  Bell,
+  CreditCard,
+  Home,
+  ShieldCheck,
+  Wallet,
+} from "lucide-react";
+import {
+  INITIAL_ALERTS,
+  INITIAL_BALANCE_KES,
+  INITIAL_TRANSACTIONS,
+} from "@/lib/mockData";
+import {
+  formatCurrentTimestamp,
+  formatMoney,
+  formatPhoneDisplay,
+  generateMpesaReference,
+} from "@/lib/format";
+import type { Currency, SendMode, Transaction } from "@/lib/types";
+import { WalletBalanceCard } from "./WalletBalanceCard";
+import { VirtualVisaCard } from "./VirtualVisaCard";
+import { TransactionFeed } from "./TransactionFeed";
+import { SendMoneyDrawer } from "./SendMoneyDrawer";
+import { ReceiveSheet } from "./ReceiveSheet";
+import { AlertsDrawer } from "./AlertsDrawer";
+import { SpendAnalyticsPanel } from "./SpendAnalyticsPanel";
+
+interface ToastState {
+  id: number;
+  message: string;
+  tone: "mint" | "coral";
+}
+
+type NavTab = "home" | "card" | "activity";
+
+export function PesaVaultApp() {
+  const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
+  const [currency, setCurrency] = useState<Currency>("KES");
+  const [balanceVisible, setBalanceVisible] = useState<boolean>(true);
+  const [transactions, setTransactions] =
+    useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [alerts] = useState(INITIAL_ALERTS);
+  const [hasUnreadAlerts, setHasUnreadAlerts] = useState<boolean>(true);
+
+  const [sendOpen, setSendOpen] = useState<boolean>(false);
+  const [sendInitialMode, setSendInitialMode] = useState<SendMode>("mpesa");
+  const [receiveOpen, setReceiveOpen] = useState<boolean>(false);
+  const [alertsOpen, setAlertsOpen] = useState<boolean>(false);
+  const [activeTab, setActiveTab] = useState<NavTab>("home");
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  const cardSectionRef = useRef<HTMLDivElement>(null);
+  const activitySectionRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const notify = (message: string, tone: "mint" | "coral" = "mint") => {
+    const id = Date.now();
+    setToast({ id, message, tone });
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((curr) => (curr?.id === id ? null : curr));
+    }, 2600);
+  };
+
+  const { totalInflowKes, totalOutflowKes } = useMemo(() => {
+    return transactions.reduce(
+      (acc, tx) => {
+        if (tx.direction === "in") {
+          acc.totalInflowKes += tx.amountKes;
+        } else {
+          acc.totalOutflowKes += tx.amountKes;
+        }
+        return acc;
+      },
+      { totalInflowKes: 0, totalOutflowKes: 0 }
+    );
+  }, [transactions]);
+
+  const openSend = (mode: SendMode = "mpesa") => {
+    setSendInitialMode(mode);
+    setSendOpen(true);
+  };
+
+  const handleSendSubmit = (payload: {
+    mode: SendMode;
+    recipientName: string;
+    recipientNumber: string;
+    accountNumber?: string;
+    amountKes: number;
+  }): Transaction => {
+    const reference = generateMpesaReference();
+    const channelMap = {
+      mpesa: "M-Pesa",
+      till: "Buy Goods Till",
+      paybill: "Paybill",
+    } as const;
+
+    const categoryMap = {
+      mpesa: "transfer",
+      till: "groceries",
+      paybill: "utilities",
+    } as const;
+
+    const formattedNumber =
+      payload.mode === "mpesa"
+        ? formatPhoneDisplay(payload.recipientNumber)
+        : payload.recipientNumber;
+
+    const defaultTitle =
+      payload.mode === "mpesa"
+        ? formattedNumber
+        : payload.mode === "till"
+          ? `Till ${formattedNumber}`
+          : `Paybill ${formattedNumber}`;
+
+    const subtitle =
+      payload.mode === "paybill" && payload.accountNumber
+        ? `Paybill ${formattedNumber} · Acct ${payload.accountNumber}`
+        : `${channelMap[payload.mode]} · ${reference}`;
+
+    const newTx: Transaction = {
+      id: `tx-${Date.now()}`,
+      title: payload.recipientName || defaultTitle,
+      subtitle,
+      amountKes: payload.amountKes,
+      direction: "out",
+      channel: channelMap[payload.mode],
+      category: categoryMap[payload.mode],
+      reference,
+      timestamp: formatCurrentTimestamp(),
+      recipientNumber: formattedNumber,
+      accountNumber: payload.accountNumber,
+      isNew: true,
+    };
+
+    setBalanceKes((prev) => Math.max(0, Math.round((prev - payload.amountKes) * 100) / 100));
+    setTransactions((prev) => [
+      newTx,
+      ...prev.map((tx) => (tx.isNew ? { ...tx, isNew: false } : tx)),
+    ]);
+
+    notify(
+      `Sent ${formatMoney(payload.amountKes, "KES")} · ${reference}`,
+      "mint"
+    );
+    return newTx;
+  };
+
+  const handleSimulateDeposit = (amountKes: number) => {
+    const reference = generateMpesaReference();
+    const newTx: Transaction = {
+      id: `tx-in-${Date.now()}`,
+      title: "M-Pesa Wallet Top-Up",
+      subtitle: `Instant Deposit · ${reference}`,
+      amountKes,
+      direction: "in",
+      channel: "M-Pesa",
+      category: "income",
+      reference,
+      timestamp: formatCurrentTimestamp(),
+      recipientNumber: "0712 489 201",
+      isNew: true,
+    };
+
+    setBalanceKes((prev) => Math.round((prev + amountKes) * 100) / 100);
+    setTransactions((prev) => [
+      newTx,
+      ...prev.map((tx) => (tx.isNew ? { ...tx, isNew: false } : tx)),
+    ]);
+    notify(`Received ${formatMoney(amountKes, "KES")} · ${reference}`, "mint");
+  };
+
+  const scrollToSection = (tab: NavTab) => {
+    setActiveTab(tab);
+    if (tab === "home") {
+      scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (tab === "card") {
+      cardSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+      return;
+    }
+    activitySectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  return (
+    <div className="relative min-h-dvh w-full bg-[#090D16] sm:flex sm:items-center sm:justify-center sm:py-6">
+      {/* Subtle Desktop Ambient Glows (strictly Mint + Coral) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 hidden overflow-hidden sm:block"
+      >
+        <div className="absolute -left-24 top-1/4 h-[380px] w-[380px] rounded-full bg-[#10B981]/[0.07] blur-[120px]" />
+        <div className="absolute -right-24 bottom-1/4 h-[380px] w-[380px] rounded-full bg-[#F43F5E]/[0.07] blur-[120px]" />
+      </div>
+
+      <div className="relative z-10 flex w-full flex-col items-center justify-center lg:flex-row lg:items-center lg:gap-8 lg:px-6">
+      {/* Centered Mobile-First App Frame */}
+      <main className="relative flex min-h-dvh w-full shrink-0 flex-col bg-[#090D16] sm:min-h-[844px] sm:h-[min(880px,calc(100dvh-48px))] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[38px] sm:border sm:border-white/[0.09] sm:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.92)]">
+        {/* Toast Notification */}
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`pv-animate-toast fixed left-1/2 top-4 z-50 flex max-w-[360px] items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold shadow-2xl backdrop-blur-xl sm:absolute ${
+              toast.tone === "coral"
+                ? "border-[#F43F5E]/40 bg-[#121826]/95 text-[#F43F5E]"
+                : "border-[#10B981]/40 bg-[#121826]/95 text-[#10B981]"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                toast.tone === "coral" ? "bg-[#F43F5E]" : "bg-[#10B981]"
+              }`}
+            />
+            <span className="truncate text-slate-100">{toast.message}</span>
+          </div>
+        )}
+
+        {/* Scrollable App Content */}
+        <div
+          ref={scrollContainerRef}
+          className="pv-scroll flex-1 overflow-y-auto px-4 pb-24 pt-5"
+        >
+          {/* Header */}
+          <header className="mb-5 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#10B981]/35 bg-[#121826] shadow-[0_0_24px_-6px_rgba(16,185,129,0.55)]">
+                <Wallet className="h-5 w-5 text-[#10B981]" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[15px] font-bold tracking-tight text-slate-50">
+                    Pesa<span className="text-[#10B981]">Vault</span>
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F43F5E]" />
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Jambo, Paisley · Nairobi
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAlertsOpen(true);
+                  setHasUnreadAlerts(false);
+                }}
+                aria-label="Open alerts"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-white active:scale-95"
+              >
+                <Bell className="h-[18px] w-[18px]" />
+                {hasUnreadAlerts && (
+                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#F43F5E] shadow-[0_0_8px_#F43F5E]" />
+                )}
+              </button>
+
+              <div
+                aria-label="Profile initials PW"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#10B981]/30 bg-gradient-to-br from-[#10B981]/25 to-[#F43F5E]/20 text-xs font-bold tracking-wider text-slate-50"
+              >
+                PW
+              </div>
+            </div>
+          </header>
+
+          {/* Main Sections */}
+          <div className="space-y-6">
+            <WalletBalanceCard
+              balanceKes={balanceKes}
+              currency={currency}
+              balanceVisible={balanceVisible}
+              totalInflowKes={totalInflowKes}
+              totalOutflowKes={totalOutflowKes}
+              onToggleVisibility={() => setBalanceVisible((v) => !v)}
+              onCurrencyChange={(next) => {
+                setCurrency(next);
+                notify(`Switched display to ${next}`, "mint");
+              }}
+              onOpenSend={openSend}
+              onOpenReceive={() => setReceiveOpen(true)}
+              onFocusCard={() => scrollToSection("card")}
+            />
+
+            <div ref={cardSectionRef}>
+              <VirtualVisaCard currency={currency} onNotify={notify} />
+            </div>
+
+            <div ref={activitySectionRef}>
+              <TransactionFeed
+                transactions={transactions}
+                currency={currency}
+                balanceVisible={balanceVisible}
+                onNotify={notify}
+              />
+            </div>
+
+            {/* Subtle Security Footer */}
+            <footer className="flex items-center justify-center gap-1.5 pb-2 text-[10.5px] text-slate-500">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
+              <span>Demo UI · Simulated M-Pesa &amp; Virtual Visa balances</span>
+            </footer>
+          </div>
+        </div>
+
+        {/* Sticky Bottom Navigation Bar */}
+        <nav
+          aria-label="Primary navigation"
+          className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/[0.08] bg-[#090D16]/90 px-4 pb-3 pt-2.5 backdrop-blur-xl sm:absolute sm:bottom-0 sm:left-0 sm:translate-x-0"
+        >
+          <div className="grid grid-cols-4 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => scrollToSection("home")}
+              className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
+                activeTab === "home"
+                  ? "text-[#10B981]"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Home className="h-[19px] w-[19px]" />
+              <span>Home</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection("card")}
+              className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
+                activeTab === "card"
+                  ? "text-[#F43F5E]"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <CreditCard className="h-[19px] w-[19px]" />
+              <span>Visa Card</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openSend("mpesa")}
+              className="flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-semibold text-[#10B981] transition-transform active:scale-95"
+            >
+              <span className="flex h-6 w-10 items-center justify-center rounded-full bg-[#10B981] text-[#090D16] shadow-[0_0_16px_rgba(16,185,129,0.55)]">
+                <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
+              </span>
+              <span>Send</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => scrollToSection("activity")}
+              className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
+                activeTab === "activity"
+                  ? "text-[#10B981]"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Activity className="h-[19px] w-[19px]" />
+              <span>Activity</span>
+            </button>
+          </div>
+        </nav>
+
+        {/* Bottom Drawers */}
+        <SendMoneyDrawer
+          key={`${sendInitialMode}-${sendOpen}`}
+          isOpen={sendOpen}
+          initialMode={sendInitialMode}
+          balanceKes={balanceKes}
+          currency={currency}
+          onClose={() => setSendOpen(false)}
+          onSubmitSend={handleSendSubmit}
+          onNotify={notify}
+        />
+
+        <ReceiveSheet
+          isOpen={receiveOpen}
+          onClose={() => setReceiveOpen(false)}
+          onSimulateDeposit={handleSimulateDeposit}
+          onNotify={notify}
+        />
+
+        <AlertsDrawer
+          isOpen={alertsOpen}
+          alerts={alerts}
+          onClose={() => setAlertsOpen(false)}
+        />
+      </main>
+
+      <SpendAnalyticsPanel
+        transactions={transactions}
+        balanceKes={balanceKes}
+        currency={currency}
+        balanceVisible={balanceVisible}
+        totalInflowKes={totalInflowKes}
+        totalOutflowKes={totalOutflowKes}
+        onSimulateDeposit={handleSimulateDeposit}
+      />
+      </div>
+    </div>
+  );
+}

@@ -1,26 +1,170 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #090d16;
+  --surface: #121826;
+  --mint: #10b981;
+  --coral: #f43f5e;
+  --foreground: #f8fafc;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-mint: var(--mint);
+  --color-coral: var(--coral);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background-color: #090d16;
+  color: #f8fafc;
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom subtle scrollbars for the mobile app container */
+.pv-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.pv-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pv-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+/* Elevated glass card helper */
+.pv-glass {
+  background: rgba(18, 24, 38, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 3D Virtual Visa flip mechanics */
+.pv-perspective {
+  perspective: 1200px;
+}
+
+.pv-preserve-3d {
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pv-backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pv-rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Metallic brushed surface for the Virtual Visa card */
+.pv-card-metal {
+  background:
+    radial-gradient(120% 90% at 10% 0%, rgba(16, 185, 129, 0.24) 0%, transparent 52%),
+    radial-gradient(95% 85% at 96% 100%, rgba(244, 63, 94, 0.3) 0%, transparent 55%),
+    linear-gradient(135deg, #161d2e 0%, #0d1320 48%, #151b2b 100%);
+  box-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 1px 0 rgba(255, 255, 255, 0.16) inset;
+}
+
+.pv-card-metal-back {
+  background:
+    radial-gradient(90% 80% at 88% 12%, rgba(244, 63, 94, 0.24) 0%, transparent 54%),
+    radial-gradient(90% 80% at 12% 92%, rgba(16, 185, 129, 0.18) 0%, transparent 55%),
+    linear-gradient(145deg, #121826 0%, #0b101b 55%, #161d2e 100%);
+  box-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 1px 0 rgba(255, 255, 255, 0.12) inset;
+}
+
+/* Subtle diagonal sheen across the card */
+.pv-card-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.055) 42%,
+    rgba(255, 255, 255, 0.015) 50%,
+    transparent 68%
+  );
+}
+
+/* Smooth drawer and transaction arrival keyframes */
+@keyframes pv-drawer-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes pv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pv-tx-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.45);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.25);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes pv-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.pv-animate-drawer {
+  animation: pv-drawer-up 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pv-animate-fade {
+  animation: pv-fade-in 220ms ease-out forwards;
+}
+
+.pv-animate-tx {
+  animation: pv-tx-enter 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pv-animate-toast {
+  animation: pv-toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
