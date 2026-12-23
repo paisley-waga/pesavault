@@ -28,7 +28,7 @@ interface SendMoneyDrawerProps {
     recipientNumber: string;
     accountNumber?: string;
     amountKes: number;
-  }) => Transaction;
+  }) => Promise<Transaction>;
   onNotify: (message: string, tone?: "mint" | "coral") => void;
 }
 
@@ -90,6 +90,7 @@ export function SendMoneyDrawer({
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Transaction | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -129,7 +130,7 @@ export function SendMoneyDrawer({
     onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -165,14 +166,24 @@ export function SendMoneyDrawer({
       return;
     }
 
-    const tx = onSubmitSend({
-      mode,
-      recipientName: recipientName.trim(),
-      recipientNumber: trimmedNumber,
-      accountNumber: accountNumber.trim() || undefined,
-      amountKes: Math.round(parsedAmount * 100) / 100,
-    });
-    setReceipt(tx);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const tx = await onSubmitSend({
+        mode,
+        recipientName: recipientName.trim(),
+        recipientNumber: trimmedNumber,
+        accountNumber: accountNumber.trim() || undefined,
+        amountKes: Math.round(parsedAmount * 100) / 100,
+      });
+      setReceipt(tx);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Server validation failed."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopyRef = async (ref: string) => {

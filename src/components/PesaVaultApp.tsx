@@ -173,69 +173,51 @@ export function PesaVaultApp() {
     });
   };
 
-  const handleSendSubmit = (payload: {
+  const handleSendSubmit = async (payload: {
     mode: SendMode;
     recipientName: string;
     recipientNumber: string;
     accountNumber?: string;
     amountKes: number;
-  }): Transaction => {
-    const reference = generateMpesaReference();
-    const channelMap = {
-      mpesa: "M-Pesa",
-      till: "Buy Goods Till",
-      paybill: "Paybill",
-    } as const;
+  }): Promise<Transaction> => {
+    const idempotencyKey = `${payload.mode}-${payload.recipientNumber}-${payload.amountKes}-${Math.floor(Date.now() / 3000)}`;
 
-    const categoryMap = {
-      mpesa: "transfer",
-      till: "groceries",
-      paybill: "utilities",
-    } as const;
+    const res = await fetch("/api/transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...payload,
+        currentBalanceKes: balanceKes,
+        idempotencyKey,
+      }),
+    });
 
-    const formattedNumber =
-      payload.mode === "mpesa"
-        ? formatPhoneDisplay(payload.recipientNumber)
-        : payload.recipientNumber;
-
-    const defaultTitle =
-      payload.mode === "mpesa"
-        ? formattedNumber
-        : payload.mode === "till"
-          ? `Till ${formattedNumber}`
-          : `Paybill ${formattedNumber}`;
-
-    const subtitle =
-      payload.mode === "paybill" && payload.accountNumber
-        ? `Paybill ${formattedNumber} · Acct ${payload.accountNumber}`
-        : `${channelMap[payload.mode]} · ${reference}`;
-
-    const newTx: Transaction = {
-      id: `tx-${Date.now()}`,
-      title: payload.recipientName || defaultTitle,
-      subtitle,
-      amountKes: payload.amountKes,
-      direction: "out",
-      channel: channelMap[payload.mode],
-      category: categoryMap[payload.mode],
-      reference,
-      timestamp: formatCurrentTimestamp(),
-      recipientNumber: formattedNumber,
-      accountNumber: payload.accountNumber,
-      isNew: true,
+    const data = (await res.json()) as {
+      error?: string;
+      transaction?: Transaction;
+      newBalanceKes?: number;
     };
 
-    setBalanceKes((prev) => Math.max(0, Math.round((prev - payload.amountKes) * 100) / 100));
+    if (!res.ok || !data.transaction) {
+      throw new Error(data.error || "Server rejected transfer.");
+    }
+
+    const verifiedTx = data.transaction;
+    setBalanceKes((prev) =>
+      typeof data.newBalanceKes === "number"
+        ? data.newBalanceKes
+        : Math.max(0, Math.round((prev - payload.amountKes) * 100) / 100)
+    );
     setTransactions((prev) => [
-      newTx,
+      verifiedTx,
       ...prev.map((tx) => (tx.isNew ? { ...tx, isNew: false } : tx)),
     ]);
 
     notify(
-      `Sent ${formatMoney(payload.amountKes, "KES")} · ${reference}`,
+      `Server verified · Sent ${formatMoney(verifiedTx.amountKes, "KES")} (${verifiedTx.reference})`,
       "mint"
     );
-    return newTx;
+    return verifiedTx;
   };
 
   const handleSimulateDeposit = (amountKes: number) => {
