@@ -25,6 +25,7 @@ import {
 } from "@/lib/format";
 import type { Currency, SendMode, Transaction } from "@/lib/types";
 import { WalletBalanceCard } from "./WalletBalanceCard";
+import { moveToVault } from "../lib/vault";
 import { VirtualVisaCard } from "./VirtualVisaCard";
 import { INITIAL_SAVINGS_VAULTS, SavingsVaultsPanel, type SavingsVault } from "./SavingsVaultsPanel";
 import { TransactionFeed } from "./TransactionFeed";
@@ -180,7 +181,26 @@ export function PesaVaultApp() {
     });
   };
 
-  const handleDepositVault = (vaultId: string, amountKes: number): boolean => { if (amountKes <= 0 || amountKes > balanceKes) { notify("Insufficient wallet balance for vault lock", "coral"); return false; } const tv = savingsVaults.find((v) => v.id === vaultId); if (!tv) return false; const ref = generateMpesaReference(); setBalanceKes((prev) => Math.max(0, Math.round((prev - amountKes) * 100) / 100)); setSavingsVaults((prev) => prev.map((v) => v.id === vaultId ? { ...v, savedKes: Math.round((v.savedKes + amountKes) * 100) / 100 } : v)); const tx: Transaction = { id: `tx-vault-${Date.now()}`, title: `Locked: ${tv.name}`, subtitle: `${tv.lockLabel} · ${ref}`, amountKes, direction: "out", channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true }; setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]); notify(`Locked ${formatMoney(amountKes, "KES")} into ${tv.name}`, "mint"); return true; };
+  const handleDepositVault = (vaultId: string, amountKes: number): boolean => {
+    const tv = savingsVaults.find((v) => v.id === vaultId);
+    if (!tv) return false;
+
+    let next: ReturnType<typeof moveToVault>;
+    try {
+      next = moveToVault(balanceKes, tv.savedKes, amountKes);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Vault lock failed", "coral");
+      return false;
+    }
+
+    const ref = generateMpesaReference();
+    setBalanceKes(next.wallet);
+    setSavingsVaults((prev) => prev.map((v) => (v.id === vaultId ? { ...v, savedKes: next.vault } : v)));
+    const tx: Transaction = { id: `tx-vault-${Date.now()}`, title: `Locked: ${tv.name}`, subtitle: `${tv.lockLabel} · ${ref}`, amountKes, direction: "out", channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true };
+    setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]);
+    notify(`Locked ${formatMoney(amountKes, "KES")} into ${tv.name}`, "mint");
+    return true;
+  };
   const handleUnlockVault = (vaultId: string) => { const tv = savingsVaults.find((v) => v.id === vaultId); if (!tv || tv.savedKes <= 0) return; requestPin(`Unlock ${tv.name}`, `Verify PIN to release ${formatMoney(tv.savedKes, "KES")} to Main Wallet`, () => { const amt = tv.savedKes; const ref = generateMpesaReference(); setBalanceKes((prev) => Math.round((prev + amt) * 100) / 100); setSavingsVaults((prev) => prev.map((v) => v.id === vaultId ? { ...v, savedKes: 0 } : v)); const tx: Transaction = { id: `tx-unlock-${Date.now()}`, title: `Unlocked: ${tv.name}`, subtitle: `MMF Vault Release · ${ref}`, amountKes: amt, direction: "in", channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true }; setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]); notify(`Released ${formatMoney(amt, "KES")} to Main Wallet`, "mint"); }); };
   const handleCreateVault = (name: string, targetKes: number, lockLabel: string) => { const apy = lockLabel.includes("12-Month") ? 13.4 : lockLabel.includes("6-Month") ? 12.6 : 12.2; setSavingsVaults((prev) => [...prev, { id: `vault-${Date.now()}`, name, targetKes, savedKes: 0, apyPercent: apy, lockLabel, accent: savingsVaults.length % 2 === 0 ? "mint" : "coral" }]); notify(`Created ${name} (${apy}% APY)`, "mint"); };
   const handleSendSubmit = async (payload: {
