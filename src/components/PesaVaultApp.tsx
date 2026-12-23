@@ -8,6 +8,7 @@ import {
   CreditCard,
   Home,
   Lock,
+  LogOut,
   RotateCcw,
   ShieldCheck,
   Wallet,
@@ -162,6 +163,9 @@ export function PesaVaultApp() {
       };
       setBalanceKes(Number(data.walletCents) / 100);
       setSavingsVaults(data.vaults.map((v) => ({ id: v.id, name: v.name, savedKes: Number(v.balanceCents) / 100, targetKes: Number(v.targetCents ?? 0) / 100, apyPercent: v.apyPercent, lockLabel: v.lockLabel, accent: v.accent === "coral" ? "coral" : "mint" })));
+      const history = await fetch("/api/transactions", { cache: "no-store" });
+      if (!history.ok) return false;
+      setTransactions(((await history.json()) as { transactions: Transaction[] }).transactions);
       return true;
     } catch {
       return false;
@@ -174,6 +178,16 @@ export function PesaVaultApp() {
       if (!ok) setToast({ id: Date.now(), message: "Could not load the database", tone: "coral" });
     });
   }, [isHydrated, loadDb]);
+
+  const logOut = async () => {
+    const res = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    if (!res?.ok) {
+      notify("Could not log out, please try again", "coral");
+      return;
+    }
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.location.href = "/login";
+  };
 
   const resetDemo = useCallback(() => {
     try {
@@ -458,6 +472,11 @@ export function PesaVaultApp() {
             </div>
 
             <div className="flex items-center gap-2">
+              {USE_DB && (
+                <button type="button" onClick={logOut} aria-label="Log out" title="Log out" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 hover:border-[#F43F5E]/40 hover:text-[#F43F5E]">
+                  <LogOut className="h-[16px] w-[16px]" />
+                </button>
+              )}
               <button
                   type="button"
                   onClick={resetDemo}
