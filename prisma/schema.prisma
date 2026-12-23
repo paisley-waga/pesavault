@@ -59,6 +59,9 @@ model Vault {
   name        String
   balance     BigInt      @default(0)
   target      BigInt?
+  apyPercent  Float       @default(12.2)
+  lockLabel   String      @default("90-Day MMF Lock")
+  accent      String      @default("mint")
   lockedUntil DateTime?
   status      VaultStatus @default(ACTIVE)
   createdAt   DateTime    @default(now())

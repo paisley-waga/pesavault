@@ -8,7 +8,7 @@ export const INITIAL_SAVINGS_VAULTS: SavingsVault[] = [
   { id: "vault-emergency", name: "Nairobi Emergency Reserve", targetKes: 100_000, savedKes: 42_500, apyPercent: 12.2, lockLabel: "90-Day MMF Lock", accent: "mint" },
   { id: "vault-tech", name: "AI & Data Science Rig", targetKes: 85_000, savedKes: 28_000, apyPercent: 12.6, lockLabel: "6-Month Fixed Vault", accent: "coral" },
 ];
-interface Props { currency: Currency; balanceKes: number; vaults: SavingsVault[]; onDepositVault: (id: string, amt: number) => boolean; onUnlockVault: (id: string) => void; onCreateVault: (name: string, target: number, term: string) => void; }
+interface Props { currency: Currency; balanceKes: number; vaults: SavingsVault[]; onDepositVault: (id: string, amt: number) => boolean | Promise<boolean>; onUnlockVault: (id: string) => void; onCreateVault: (name: string, target: number, term: string) => void; }
 export function SavingsVaultsPanel({ currency, balanceKes, vaults, onDepositVault, onUnlockVault, onCreateVault }: Props) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [amountInput, setAmountInput] = useState("2500");
@@ -19,7 +19,7 @@ export function SavingsVaultsPanel({ currency, balanceKes, vaults, onDepositVaul
   const [newTerm, setNewTerm] = useState("90-Day MMF Lock");
   const totalSaved = vaults.reduce((s, v) => s + v.savedKes, 0);
   const annualYield = vaults.reduce((s, v) => s + v.savedKes * (v.apyPercent / 100), 0);
-  const submitDeposit = (e: React.FormEvent) => { e.preventDefault(); if (!activeId) return; const val = Number(amountInput); if (!Number.isFinite(val) || val < 100) { setErr("Minimum lock is KES 100."); return; } if (val > balanceKes) { setErr("Insufficient main wallet balance."); return; } if (onDepositVault(activeId, Math.round(val * 100) / 100)) { setActiveId(null); setErr(null); } };
+  const submitDeposit = async (e: React.FormEvent) => { e.preventDefault(); if (!activeId) return; const val = Number(amountInput); if (!Number.isFinite(val) || val < 100) { setErr("Minimum lock is KES 100."); return; } if (val > balanceKes) { setErr("Insufficient main wallet balance."); return; } if (await onDepositVault(activeId, Math.round(val * 100) / 100)) { setActiveId(null); setErr(null); } };
   const submitGoal = (e: React.FormEvent) => { e.preventDefault(); const n = newName.trim(); if (!n) return; const t = Number(newTarget); onCreateVault(n, Number.isFinite(t) && t >= 1000 ? Math.round(t) : 25_000, newTerm); setNewName(""); setNewTarget("50000"); setCreateOpen(false); };
   return (
     <section aria-label="Kenyan Lock Savings Vaults" className="rounded-[24px] border border-white/[0.08] bg-[#121826]/85 p-4 backdrop-blur-xl">
@@ -60,7 +60,7 @@ export function SavingsVaultsPanel({ currency, balanceKes, vaults, onDepositVaul
 
       <div className="mt-3.5 space-y-2.5">
         {vaults.map((v) => {
-          const pct = Math.min(100, Math.round((v.savedKes / Math.max(1, v.targetKes)) * 100));
+          const pct = v.targetKes > 0 ? Math.min(100, Math.round((v.savedKes / v.targetKes) * 100)) : 0;
           const yr = v.savedKes * (v.apyPercent / 100);
           return (
             <div key={v.id} className="rounded-2xl border border-white/[0.06] bg-[#090D16]/75 p-3.5">

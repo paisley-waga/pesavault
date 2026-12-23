@@ -43,7 +43,8 @@ interface ToastState {
 
 type NavTab = "home" | "card" | "activity";
 
-const STORAGE_KEY = "pesavault_state_v1";
+const USE_DB = process.env.NEXT_PUBLIC_USE_DB === "1";
+const STORAGE_KEY = USE_DB ? "pesavault_state_db_v1" : "pesavault_state_v1";
 
 export function PesaVaultApp() {
   const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
@@ -150,6 +151,29 @@ export function PesaVaultApp() {
     notify(reason, "coral");
   }, [notify]);
 
+  const loadDb = useCallback(async (): Promise<boolean> => {
+    try {
+      const res = await fetch("/api/vaults", { cache: "no-store" });
+      if (!res.ok) return false;
+      const data = (await res.json()) as {
+        walletCents: string;
+        vaults: { id: string; name: string; balanceCents: string; targetCents: string | null; apyPercent: number; lockLabel: string; accent: string }[];
+      };
+      setBalanceKes(Number(data.walletCents) / 100);
+      setSavingsVaults(data.vaults.map((v) => ({ id: v.id, name: v.name, savedKes: Number(v.balanceCents) / 100, targetKes: Number(v.targetCents ?? 0) / 100, apyPercent: v.apyPercent, lockLabel: v.lockLabel, accent: v.accent === "coral" ? "coral" : "mint" })));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!USE_DB || !isHydrated) return;
+    void loadDb().then((ok) => {
+      if (!ok) setToast({ id: Date.now(), message: "Could not load the database", tone: "coral" });
+    });
+  }, [isHydrated, loadDb]);
+
   const resetDemo = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -160,6 +184,7 @@ export function PesaVaultApp() {
     setTransactions(INITIAL_TRANSACTIONS);
     setSavingsVaults(INITIAL_SAVINGS_VAULTS);
     setCurrency("KES");
+    if (USE_DB) void loadDb();
     setBalanceVisible(false);
     setLockSignal((n) => n + 1);
     notify("Demo reset to KES 148,500.00", "mint");
@@ -181,7 +206,50 @@ export function PesaVaultApp() {
     });
   };
 
-  const handleDepositVault = (vaultId: string, amountKes: number): boolean => {
+  const dbBusyRef = useRef(false);
+  const dbKeysRef = useRef(new Map<string, string>());
+
+  // Sends one money request. A retry after a lost reply reuses the same key.
+  const dbPost = async (url: string, body: object): Promise<boolean> => {
+    if (dbBusyRef.current) return false;
+    dbBusyRef.current = true;
+    const signature = url + JSON.stringify(body);
+    const idempotencyKey = dbKeysRef.current.get(signature) ?? crypto.randomUUID();
+    dbKeysRef.current.set(signature, idempotencyKey);
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, idempotencyKey }) });
+      if (res.status < 500) dbKeysRef.current.delete(signature);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        notify(data?.error ?? "Request failed", "coral");
+        return false;
+      }
+      return true;
+    } catch {
+      notify("Network error, please try again", "coral");
+      return false;
+    } finally {
+      dbBusyRef.current = false;
+    }
+  };
+
+  const addVaultTx = (title: string, label: string, amountKes: number, direction: "in" | "out") => {
+    const ref = generateMpesaReference();
+    const tx: Transaction = { id: `tx-db-${Date.now()}`, title, subtitle: `${label} · ${ref}`, amountKes, direction, channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true };
+    setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]);
+  };
+
+  const handleDepositVault = (vaultId: string, amountKes: number): boolean | Promise<boolean> => {
+    if (USE_DB) {
+      return dbPost("/api/vaults/deposit", { vaultId, amountCents: Math.round(amountKes * 100) }).then(async (ok) => {
+        if (!ok) return false;
+        const vault = savingsVaults.find((v) => v.id === vaultId);
+        addVaultTx(`Locked: ${vault?.name ?? "Vault"}`, vault?.lockLabel ?? "Vault", amountKes, "out");
+        await loadDb();
+        notify(`Locked ${formatMoney(amountKes, "KES")}`, "mint");
+        return true;
+      });
+    }
     const tv = savingsVaults.find((v) => v.id === vaultId);
     if (!tv) return false;
 
@@ -210,6 +278,16 @@ export function PesaVaultApp() {
       if (released) return;
       released = true;
 
+      if (USE_DB) {
+        void dbPost("/api/vaults/release", { vaultId }).then(async (ok) => {
+          if (!ok) return;
+          addVaultTx(`Unlocked: ${tv.name}`, "MMF Vault Release", tv.savedKes, "in");
+          await loadDb();
+          notify(`Released ${formatMoney(tv.savedKes, "KES")} to Main Wallet`, "mint");
+        });
+        return;
+      }
+
       const amt = tv.savedKes;
       const ref = generateMpesaReference();
       setBalanceKes((prev) => releaseFromVault(prev, amt).wallet);
@@ -219,7 +297,16 @@ export function PesaVaultApp() {
       notify(`Released ${formatMoney(amt, "KES")} to Main Wallet`, "mint");
     });
   };
-  const handleCreateVault = (name: string, targetKes: number, lockLabel: string) => { const apy = lockLabel.includes("12-Month") ? 13.4 : lockLabel.includes("6-Month") ? 12.6 : 12.2; setSavingsVaults((prev) => [...prev, { id: `vault-${Date.now()}`, name, targetKes, savedKes: 0, apyPercent: apy, lockLabel, accent: savingsVaults.length % 2 === 0 ? "mint" : "coral" }]); notify(`Created ${name} (${apy}% APY)`, "mint"); };
+  const handleCreateVault = (name: string, targetKes: number, lockLabel: string) => {
+    if (USE_DB) {
+      void dbPost("/api/vaults", { name, targetCents: Math.round(targetKes * 100), lockLabel }).then(async (ok) => {
+        if (!ok) return;
+        await loadDb();
+        notify(`Created ${name}`, "mint");
+      });
+      return;
+    }
+    const apy = lockLabel.includes("12-Month") ? 13.4 : lockLabel.includes("6-Month") ? 12.6 : 12.2; setSavingsVaults((prev) => [...prev, { id: `vault-${Date.now()}`, name, targetKes, savedKes: 0, apyPercent: apy, lockLabel, accent: savingsVaults.length % 2 === 0 ? "mint" : "coral" }]); notify(`Created ${name} (${apy}% APY)`, "mint"); };
   const handleSendSubmit = async (payload: {
     mode: SendMode;
     recipientName: string;

@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Vault" ADD COLUMN     "accent" TEXT NOT NULL DEFAULT 'mint',
+ADD COLUMN     "apyPercent" DOUBLE PRECISION NOT NULL DEFAULT 12.2,
+ADD COLUMN     "lockLabel" TEXT NOT NULL DEFAULT '90-Day MMF Lock';
