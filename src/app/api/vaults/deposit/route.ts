@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/session";
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
 
-// Temporary: acts as the test user until login exists.
 export async function POST(request: Request) {
   if (process.env.NODE_ENV === "production") return fail("Not available", 404);
+  const session = await getSessionUser();
+  if (!session) return fail("Not logged in", 401);
 
   const body = await request.json().catch(() => null);
   const { vaultId, amountCents, idempotencyKey } = body ?? {};
@@ -20,7 +22,7 @@ export async function POST(request: Request) {
   const amount = BigInt(amountCents);
 
   const findPrevious = () =>
-    prisma.transaction.findUnique({ where: { idempotencyKey } });
+    prisma.transaction.findFirst({ where: { idempotencyKey, wallet: { userId: session.id } } });
 
   const replay = (tx: { type: string; vaultId: string | null; amount: bigint; id: string }) =>
     tx.type === "VAULT_DEPOSIT" && tx.vaultId === vaultId && tx.amount === amount
@@ -33,7 +35,7 @@ export async function POST(request: Request) {
   try {
     const result = await prisma.$transaction(async (db) => {
       const user = await db.user.findUnique({
-        where: { email: "test@pesavault.com" },
+        where: { id: session.id },
         include: { wallet: true },
       });
       if (!user?.wallet) throw new Error("Wallet not found");

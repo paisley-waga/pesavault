@@ -154,6 +154,7 @@ export function PesaVaultApp() {
   const loadDb = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch("/api/vaults", { cache: "no-store" });
+      if (res.status === 401) window.location.href = "/login";
       if (!res.ok) return false;
       const data = (await res.json()) as {
         walletCents: string;
@@ -219,6 +220,7 @@ export function PesaVaultApp() {
     try {
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, idempotencyKey }) });
       if (res.status < 500) dbKeysRef.current.delete(signature);
+      if (res.status === 401) window.location.href = "/login";
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         notify(data?.error ?? "Request failed", "coral");

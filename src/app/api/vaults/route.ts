@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getSessionUser } from "@/lib/session";
 import type { Vault } from "@/generated/prisma";
 
-const EMAIL = "test@pesavault.com"; // Temporary until login exists.
 
 const RATES: Record<string, number> = {
   "90-Day MMF Lock": 12.2,
@@ -26,9 +26,11 @@ const toJson = (v: Vault) => ({
 
 export async function GET() {
   if (process.env.NODE_ENV === "production") return fail("Not available", 404);
+  const session = await getSessionUser();
+  if (!session) return fail("Not logged in", 401);
 
   const user = await prisma.user.findUnique({
-    where: { email: EMAIL },
+    where: { id: session.id },
     include: { wallet: true, vaults: { orderBy: { createdAt: "asc" } } },
   });
   if (!user?.wallet) return fail("Wallet not found", 404);
@@ -41,6 +43,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (process.env.NODE_ENV === "production") return fail("Not available", 404);
+  const session = await getSessionUser();
+  if (!session) return fail("Not logged in", 401);
 
   const body = await request.json().catch(() => null);
   const { name, targetCents, lockLabel } = body ?? {};
@@ -55,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   const user = await prisma.user.findUnique({
-    where: { email: EMAIL },
+    where: { id: session.id },
     include: { _count: { select: { vaults: true } } },
   });
   if (!user) return fail("User not found", 404);
