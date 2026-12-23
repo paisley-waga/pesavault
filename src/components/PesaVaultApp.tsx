@@ -8,6 +8,7 @@ import {
   CreditCard,
   Home,
   Lock,
+  RotateCcw,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -40,10 +41,13 @@ interface ToastState {
 
 type NavTab = "home" | "card" | "activity";
 
+const STORAGE_KEY = "pesavault_state_v1";
+
 export function PesaVaultApp() {
   const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
   const [currency, setCurrency] = useState<Currency>("KES");
   const [balanceVisible, setBalanceVisible] = useState<boolean>(false);
+  const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [lockSignal, setLockSignal] = useState<number>(0);
   const [pinChallenge, setPinChallenge] = useState<{ title: string; subtitle: string; onVerified: () => void } | null>(null);
   const [transactions, setTransactions] =
@@ -63,6 +67,43 @@ export function PesaVaultApp() {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const toastTimerRef = useRef<number | null>(null);
   const lastSubmitRef = useRef<number>(0);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          balanceKes?: number;
+          transactions?: Transaction[];
+          currency?: Currency;
+        };
+        if (typeof parsed.balanceKes === "number" && Number.isFinite(parsed.balanceKes)) {
+          setBalanceKes(parsed.balanceKes);
+        }
+        if (Array.isArray(parsed.transactions) && parsed.transactions.length > 0) {
+          setTransactions(parsed.transactions);
+        }
+        if (parsed.currency === "KES" || parsed.currency === "USD") {
+          setCurrency(parsed.currency);
+        }
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ balanceKes, transactions, currency })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [balanceKes, transactions, currency, isHydrated]);
 
   const notify = (message: string, tone: "mint" | "coral" = "mint") => {
     const id = Date.now();
@@ -100,6 +141,20 @@ export function PesaVaultApp() {
     setPinChallenge(null);
     setLockSignal((n) => n + 1);
     notify(reason, "coral");
+  }, [notify]);
+
+  const resetDemo = useCallback(() => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setBalanceKes(INITIAL_BALANCE_KES);
+    setTransactions(INITIAL_TRANSACTIONS);
+    setCurrency("KES");
+    setBalanceVisible(false);
+    setLockSignal((n) => n + 1);
+    notify("Demo reset to KES 148,500.00", "mint");
   }, [notify]);
 
   useEffect(() => {
@@ -286,6 +341,16 @@ export function PesaVaultApp() {
 
             <div className="flex items-center gap-2">
               <button
+                  type="button"
+                  onClick={resetDemo}
+                  aria-label="Reset demo balance and transactions"
+                  title="Reset Demo"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-[#F43F5E] active:scale-95"
+                >
+                  <RotateCcw className="h-[16px] w-[16px]" />
+                </button>
+
+                <button
                 type="button"
                 onClick={() => {
                   setAlertsOpen(true);
