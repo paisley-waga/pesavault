@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   const findPrevious = () =>
     prisma.transaction.findUnique({ where: { idempotencyKey } });
 
-  const replay = (tx: { vaultId: string | null; amount: bigint; id: string }) =>
-    tx.vaultId === vaultId && tx.amount === amount
+  const replay = (tx: { type: string; vaultId: string | null; amount: bigint; id: string }) =>
+    tx.type === "VAULT_DEPOSIT" && tx.vaultId === vaultId && tx.amount === amount
       ? NextResponse.json({ success: true, replayed: true, transactionId: tx.id })
       : fail("This key was used for a different request", 409);
 
