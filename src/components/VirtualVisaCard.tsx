@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Check,
   Copy,
@@ -16,10 +16,13 @@ import type { Currency } from "@/lib/types";
 
 interface VirtualVisaCardProps {
   currency: Currency;
+  lockSignal?: number;
+  onRequestPin: (title: string, subtitle: string, onVerified: () => void) => void;
   onNotify: (message: string, tone?: "mint" | "coral") => void;
 }
 
-export function VirtualVisaCard({ currency, onNotify }: VirtualVisaCardProps) {
+export function VirtualVisaCard({ currency, lockSignal = 0, onRequestPin, onNotify }: VirtualVisaCardProps) {
+  useEffect(() => { if (lockSignal > 0) setIsFlipped(false); }, [lockSignal]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isFrozen, setIsFrozen] = useState(false);
   const [copiedField, setCopiedField] = useState<"number" | "cvv" | null>(null);
@@ -49,17 +52,20 @@ export function VirtualVisaCard({ currency, onNotify }: VirtualVisaCardProps) {
   };
 
   const handleFlip = () => {
-    setIsFlipped((prev) => !prev);
+    if (isFlipped) { setIsFlipped(false); return; }
+    onRequestPin("Reveal Virtual Visa Details", "Verify your PIN to view full card number & CVV", () => setIsFlipped(true));
   };
 
   const handleToggleFreeze = () => {
-    setIsFrozen((prev) => {
-      const next = !prev;
-      onNotify(
-        next ? "Virtual Visa temporarily frozen" : "Virtual Visa unfrozen",
-        next ? "coral" : "mint"
-      );
-      return next;
+    if (!isFrozen) {
+      setIsFrozen(true);
+      setIsFlipped(false);
+      onNotify("Virtual Visa temporarily frozen", "coral");
+      return;
+    }
+    onRequestPin("Unfreeze Virtual Visa", "Verify your PIN to re-enable card spend", () => {
+      setIsFrozen(false);
+      onNotify("Virtual Visa unfrozen", "mint");
     });
   };
 

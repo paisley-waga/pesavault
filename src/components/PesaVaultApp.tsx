@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUpRight,
   Bell,
   CreditCard,
   Home,
+  Lock,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -29,6 +30,7 @@ import { SendMoneyDrawer } from "./SendMoneyDrawer";
 import { ReceiveSheet } from "./ReceiveSheet";
 import { AlertsDrawer } from "./AlertsDrawer";
 import { SpendAnalyticsPanel } from "./SpendAnalyticsPanel";
+import { VaultPinModal } from "./VaultPinModal";
 
 interface ToastState {
   id: number;
@@ -41,7 +43,9 @@ type NavTab = "home" | "card" | "activity";
 export function PesaVaultApp() {
   const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
   const [currency, setCurrency] = useState<Currency>("KES");
-  const [balanceVisible, setBalanceVisible] = useState<boolean>(true);
+  const [balanceVisible, setBalanceVisible] = useState<boolean>(false);
+  const [lockSignal, setLockSignal] = useState<number>(0);
+  const [pinChallenge, setPinChallenge] = useState<{ title: string; subtitle: string; onVerified: () => void } | null>(null);
   const [transactions, setTransactions] =
     useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [alerts] = useState(INITIAL_ALERTS);
@@ -58,6 +62,7 @@ export function PesaVaultApp() {
   const activitySectionRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const lastSubmitRef = useRef<number>(0);
 
   const notify = (message: string, tone: "mint" | "coral" = "mint") => {
     const id = Date.now();
@@ -84,9 +89,33 @@ export function PesaVaultApp() {
     );
   }, [transactions]);
 
+  const requestPin = useCallback((title: string, subtitle: string, onVerified: () => void) => {
+    setPinChallenge({ title, subtitle, onVerified });
+  }, []);
+
+  const lockVaultNow = useCallback((reason = "Vault locked · Balances & card masked") => {
+    setBalanceVisible(false);
+    setSendOpen(false);
+    setReceiveOpen(false);
+    setPinChallenge(null);
+    setLockSignal((n) => n + 1);
+    notify(reason, "coral");
+  }, [notify]);
+
+  useEffect(() => {
+    let timer = window.setTimeout(() => lockVaultNow("Auto-locked after 2 min inactivity"), 120000);
+    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(() => lockVaultNow("Auto-locked after 2 min inactivity"), 120000); };
+    const events = ["pointerdown", "keydown", "scroll"] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => { window.clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [lockVaultNow]);
+
   const openSend = (mode: SendMode = "mpesa") => {
-    setSendInitialMode(mode);
-    setSendOpen(true);
+    const title = mode === "paybill" ? "Authorize Paybill Payment" : mode === "till" ? "Authorize Till Payment" : "Authorize M-Pesa Transfer";
+    requestPin(title, "Enter your 4-digit Vault PIN to authorize", () => {
+      setSendInitialMode(mode);
+      setSendOpen(true);
+    });
   };
 
   const handleSendSubmit = (payload: {
@@ -299,7 +328,7 @@ export function PesaVaultApp() {
             />
 
             <div ref={cardSectionRef}>
-              <VirtualVisaCard currency={currency} onNotify={notify} />
+              <VirtualVisaCard currency={currency} lockSignal={lockSignal} onRequestPin={requestPin} onNotify={notify} />
             </div>
 
             <div ref={activitySectionRef}>
@@ -396,7 +425,9 @@ export function PesaVaultApp() {
           onNotify={notify}
         />
 
-        <AlertsDrawer
+        <VaultPinModal isOpen={Boolean(pinChallenge)} actionTitle={pinChallenge?.title ?? ""} actionSubtitle={pinChallenge?.subtitle} onClose={() => setPinChallenge(null)} onSuccess={() => { const fn = pinChallenge?.onVerified; setPinChallenge(null); fn?.(); }} />
+
+          <AlertsDrawer
           isOpen={alertsOpen}
           alerts={alerts}
           onClose={() => setAlertsOpen(false)}
