@@ -26,6 +26,7 @@ import {
 import type { Currency, SendMode, Transaction } from "@/lib/types";
 import { WalletBalanceCard } from "./WalletBalanceCard";
 import { VirtualVisaCard } from "./VirtualVisaCard";
+import { INITIAL_SAVINGS_VAULTS, SavingsVaultsPanel, type SavingsVault } from "./SavingsVaultsPanel";
 import { TransactionFeed } from "./TransactionFeed";
 import { SendMoneyDrawer } from "./SendMoneyDrawer";
 import { ReceiveSheet } from "./ReceiveSheet";
@@ -47,6 +48,7 @@ export function PesaVaultApp() {
   const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
   const [currency, setCurrency] = useState<Currency>("KES");
   const [balanceVisible, setBalanceVisible] = useState<boolean>(false);
+  const [savingsVaults, setSavingsVaults] = useState<SavingsVault[]>(INITIAL_SAVINGS_VAULTS);
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [lockSignal, setLockSignal] = useState<number>(0);
   const [pinChallenge, setPinChallenge] = useState<{ title: string; subtitle: string; onVerified: () => void } | null>(null);
@@ -76,6 +78,7 @@ export function PesaVaultApp() {
           balanceKes?: number;
           transactions?: Transaction[];
           currency?: Currency;
+          savingsVaults?: SavingsVault;
         };
         if (typeof parsed.balanceKes === "number" && Number.isFinite(parsed.balanceKes)) {
           setBalanceKes(parsed.balanceKes);
@@ -85,6 +88,9 @@ export function PesaVaultApp() {
         }
         if (parsed.currency === "KES" || parsed.currency === "USD") {
           setCurrency(parsed.currency);
+        }
+        if (Array.isArray(parsed.savingsVaults) && parsed.savingsVaults.length > 0) {
+          setSavingsVaults(parsed.savingsVaults);
         }
       }
     } catch {
@@ -98,12 +104,12 @@ export function PesaVaultApp() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ balanceKes, transactions, currency })
+        JSON.stringify({ balanceKes, transactions, currency, savingsVaults })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [balanceKes, transactions, currency, isHydrated]);
+  }, [balanceKes, transactions, currency, savingsVaults, isHydrated]);
 
   const notify = (message: string, tone: "mint" | "coral" = "mint") => {
     const id = Date.now();
@@ -151,6 +157,7 @@ export function PesaVaultApp() {
     }
     setBalanceKes(INITIAL_BALANCE_KES);
     setTransactions(INITIAL_TRANSACTIONS);
+    setSavingsVaults(INITIAL_SAVINGS_VAULTS);
     setCurrency("KES");
     setBalanceVisible(false);
     setLockSignal((n) => n + 1);
@@ -173,6 +180,9 @@ export function PesaVaultApp() {
     });
   };
 
+  const handleDepositVault = (vaultId: string, amountKes: number): boolean => { if (amountKes <= 0 || amountKes > balanceKes) { notify("Insufficient wallet balance for vault lock", "coral"); return false; } const tv = savingsVaults.find((v) => v.id === vaultId); if (!tv) return false; const ref = generateMpesaReference(); setBalanceKes((prev) => Math.max(0, Math.round((prev - amountKes) * 100) / 100)); setSavingsVaults((prev) => prev.map((v) => v.id === vaultId ? { ...v, savedKes: Math.round((v.savedKes + amountKes) * 100) / 100 } : v)); const tx: Transaction = { id: `tx-vault-${Date.now()}`, title: `Locked: ${tv.name}`, subtitle: `${tv.lockLabel} · ${ref}`, amountKes, direction: "out", channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true }; setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]); notify(`Locked ${formatMoney(amountKes, "KES")} into ${tv.name}`, "mint"); return true; };
+  const handleUnlockVault = (vaultId: string) => { const tv = savingsVaults.find((v) => v.id === vaultId); if (!tv || tv.savedKes <= 0) return; requestPin(`Unlock ${tv.name}`, `Verify PIN to release ${formatMoney(tv.savedKes, "KES")} to Main Wallet`, () => { const amt = tv.savedKes; const ref = generateMpesaReference(); setBalanceKes((prev) => Math.round((prev + amt) * 100) / 100); setSavingsVaults((prev) => prev.map((v) => v.id === vaultId ? { ...v, savedKes: 0 } : v)); const tx: Transaction = { id: `tx-unlock-${Date.now()}`, title: `Unlocked: ${tv.name}`, subtitle: `MMF Vault Release · ${ref}`, amountKes: amt, direction: "in", channel: "M-Pesa", category: "transfer", reference: ref, timestamp: formatCurrentTimestamp(), isNew: true }; setTransactions((prev) => [tx, ...prev.map((t) => (t.isNew ? { ...t, isNew: false } : t))]); notify(`Released ${formatMoney(amt, "KES")} to Main Wallet`, "mint"); }); };
+  const handleCreateVault = (name: string, targetKes: number, lockLabel: string) => { const apy = lockLabel.includes("12-Month") ? 13.4 : lockLabel.includes("6-Month") ? 12.6 : 12.2; setSavingsVaults((prev) => [...prev, { id: `vault-${Date.now()}`, name, targetKes, savedKes: 0, apyPercent: apy, lockLabel, accent: savingsVaults.length % 2 === 0 ? "mint" : "coral" }]); notify(`Created ${name} (${apy}% APY)`, "mint"); };
   const handleSendSubmit = async (payload: {
     mode: SendMode;
     recipientName: string;
@@ -378,7 +388,9 @@ export function PesaVaultApp() {
               <VirtualVisaCard currency={currency} lockSignal={lockSignal} onRequestPin={requestPin} onNotify={notify} />
             </div>
 
-            <div ref={activitySectionRef}>
+            <SavingsVaultsPanel currency={currency} balanceKes={balanceKes} vaults={savingsVaults} onDepositVault={handleDepositVault} onUnlockVault={handleUnlockVault} onCreateVault={handleCreateVault} />
+
+              <div ref={activitySectionRef}>
               <TransactionFeed
                 transactions={transactions}
                 currency={currency}
