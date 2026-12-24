@@ -23,3 +23,10 @@ export function parsePayment(body: unknown) {
 
   return { mode, recipientName, recipientNumber, accountNumber: accountNumber || null, amountCents } as const;
 }
+
+export function parseTopUp(amountCents: unknown) {
+  if (typeof amountCents !== "number" || !Number.isSafeInteger(amountCents) || amountCents < 100 || amountCents > MAX_CENTS) {
+    throw new Error("Amount must be KES 1 to 250,000");
+  }
+  return amountCents;
+}

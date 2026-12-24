@@ -387,6 +387,14 @@ export function PesaVaultApp() {
   };
 
   const handleSimulateDeposit = (amountKes: number) => {
+    if (USE_DB) {
+      void dbPost("/api/receive", { amountCents: Math.round(amountKes * 100) }).then(async (ok) => {
+        if (!ok) return;
+        await loadDb();
+        notify(`Received ${formatMoney(amountKes, "KES")} (simulated)`, "mint");
+      });
+      return;
+    }
     const reference = generateMpesaReference();
     const newTx: Transaction = {
       id: `tx-in-${Date.now()}`,

@@ -83,7 +83,7 @@ Unit tests cover vault calculations, password hashing and payment validation. Th
 
 - The authentication and money routes are switched off in production.
 - There is no hosted database yet.
-- Payday and receiving money are not saved to the database.
+- Money in (payday and receiving) is simulated, with no payment verification.
 - Login attempt limits are held in memory, and registration has no rate limit.
 - There is no double-entry ledger, email verification or password reset.
 - Vault lock terms are labels and don't yet enforce a lock date.

@@ -20,7 +20,7 @@ export function toView(row: Row & { vault?: { name: string; lockLabel: string } 
     amountKes: Number(row.amount) / 100,
     direction: incoming ? "in" : "out",
     channel,
-    category: channel === "Paybill" ? "utilities" : channel === "Buy Goods Till" ? "groceries" : "transfer",
+    category: row.type === "DEPOSIT" ? "income" : channel === "Paybill" ? "utilities" : channel === "Buy Goods Till" ? "groceries" : "transfer",
     reference,
     timestamp: dateFormat.format(row.createdAt),
     recipientNumber: row.recipientNumber ?? undefined,
