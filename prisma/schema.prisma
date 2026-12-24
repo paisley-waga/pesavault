@@ -84,6 +84,10 @@ model Transaction {
   description    String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
+  channel         String?
+  recipientName   String?
+  recipientNumber String?
+  accountNumber   String?
 
   wallet Wallet @relation(fields: [walletId], references: [id])
   vault  Vault? @relation(fields: [vaultId], references: [id])

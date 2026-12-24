@@ -330,6 +330,22 @@ export function PesaVaultApp() {
     accountNumber?: string;
     amountKes: number;
   }): Promise<Transaction> => {
+    if (USE_DB) {
+      const body = { mode: payload.mode, recipientName: payload.recipientName, recipientNumber: payload.recipientNumber, accountNumber: payload.accountNumber, amountCents: Math.round(payload.amountKes * 100) };
+      // A retry after a lost reply reuses the same key, so money moves once.
+      const signature = "payment" + JSON.stringify(body);
+      const key = dbKeysRef.current.get(signature) ?? crypto.randomUUID();
+      dbKeysRef.current.set(signature, key);
+      const reply = await fetch("/api/payments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, idempotencyKey: key }) });
+      if (reply.status < 500) dbKeysRef.current.delete(signature);
+      if (reply.status === 401) window.location.href = "/login";
+      const result = (await reply.json().catch(() => null)) as { error?: string; transaction?: Transaction } | null;
+      if (!reply.ok || !result?.transaction) throw new Error(result?.error ?? "Payment failed");
+      await loadDb();
+      notify(`Simulated payment of ${formatMoney(result.transaction.amountKes, "KES")} (${result.transaction.reference})`, "mint");
+      return result.transaction;
+    }
+
     const idempotencyKey = `${payload.mode}-${payload.recipientNumber}-${payload.amountKes}-${Math.floor(Date.now() / 3000)}`;
 
     const res = await fetch("/api/transfer", {
