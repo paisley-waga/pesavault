@@ -497,6 +497,9 @@ export function PesaVaultApp() {
 
             <div className="flex items-center gap-2">
               {USE_DB && (
+                <a href="/insights" className="flex h-10 items-center rounded-full border border-white/10 bg-[#121826]/90 px-3 text-xs font-semibold text-slate-200 hover:border-[#10B981]/40 hover:text-[#10B981]">Insights</a>
+              )}
+              {USE_DB && (
                 <button type="button" onClick={logOut} aria-label="Log out" title="Log out" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 hover:border-[#F43F5E]/40 hover:text-[#F43F5E]">
                   <LogOut className="h-[16px] w-[16px]" />
                 </button>
