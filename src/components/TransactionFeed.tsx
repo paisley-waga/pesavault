@@ -265,4 +265,3 @@ export function TransactionFeed({
   );
 }
 
-export default TransactionFeed;
