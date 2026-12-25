@@ -8,7 +8,7 @@ A digital wallet and savings app inspired by everyday money use in Kenya.
 
 ## Two modes
 
-| | Live demo | Database mode (local) |
+| | Live demo | Database mode (live site) |
 |---|---|---|
 | Data stored in | Browser `localStorage` | PostgreSQL |
 | Accounts and login | No | Yes |
@@ -81,10 +81,9 @@ Unit tests cover vault calculations, password hashing and payment validation. Th
 
 ## Known limitations
 
-- The authentication and money routes are switched off in production.
-- There is no hosted database yet.
+- Anyone can register, so use made-up details only.
 - Money in (payday and receiving) is simulated, with no payment verification.
-- Login attempt limits are held in memory, and registration has no rate limit.
+- Rate limits are basic.
 - There is no double-entry ledger, email verification or password reset.
 - Vault lock terms are labels and don't yet enforce a lock date.
 - The project has not had a security review.
