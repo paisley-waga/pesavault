@@ -25,7 +25,6 @@ const toJson = (v: Vault) => ({
 });
 
 export async function GET() {
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
   const session = await getSessionUser();
   if (!session) return fail("Not logged in", 401);
 
@@ -42,7 +41,6 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
   const session = await getSessionUser();
   if (!session) return fail("Not logged in", 401);
 

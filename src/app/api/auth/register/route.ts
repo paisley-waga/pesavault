@@ -8,8 +8,6 @@ const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
 
 export async function POST(request: Request) {
-  // Off in production until there is a hosted database and rate limiting.
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
 
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";

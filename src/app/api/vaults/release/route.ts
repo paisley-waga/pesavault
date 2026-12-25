@@ -6,7 +6,6 @@ const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
   const session = await getSessionUser();
   if (!session) return fail("Not logged in", 401);
 

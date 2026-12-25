@@ -9,7 +9,6 @@ const fail = (error: string, status: number) =>
 
 // Simulated money in, for demo use only: no real payment is checked.
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
   const session = await getSessionUser();
   if (!session) return fail("Not logged in", 401);
 

@@ -10,7 +10,6 @@ const fail = (error: string, status: number) =>
 const dummyHash = hashPassword("not-a-real-password");
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") return fail("Not available", 404);
 
   const body = await request.json().catch(() => null);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
