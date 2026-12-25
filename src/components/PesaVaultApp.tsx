@@ -152,6 +152,15 @@ export function PesaVaultApp() {
     notify(reason, "coral");
   }, [notify]);
 
+  const [userName, setUserName] = useState("");
+  useEffect(() => {
+    if (!USE_DB) return;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setUserName(data?.user?.name ?? ""))
+      .catch(() => {});
+  }, []);
+
   const loadDb = useCallback(async (): Promise<boolean> => {
     try {
       const res = await fetch("/api/vaults", { cache: "no-store" });
@@ -490,7 +499,7 @@ export function PesaVaultApp() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#F43F5E]" />
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Jambo, Paisley · Demo data
+                  {userName ? `Jambo, ${userName} · Demo data` : "Jambo · Demo data"}
                 </p>
               </div>
             </div>

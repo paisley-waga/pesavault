@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
+import { allow, clientIp } from "@/lib/rate-limit";
 import { hashPassword } from "@/lib/password";
 
 const fail = (error: string, status: number) =>
@@ -21,6 +22,10 @@ export async function POST(request: Request) {
   if (!name || name.length > 60) return fail("Name must be 1 to 60 characters", 400);
   if (password.length < 10 || password.length > 128) {
     return fail("Password must be 10 to 128 characters", 400);
+  }
+
+  if (!(await allow(`register:${clientIp(request)}`, 5, 3600))) {
+    return fail("Too many sign-ups, try again later", 429);
   }
 
   try {
