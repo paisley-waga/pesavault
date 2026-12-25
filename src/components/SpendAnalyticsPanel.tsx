@@ -108,7 +108,7 @@ export function SpendAnalyticsPanel({
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2.5 py-1 text-[10.5px] font-semibold text-[#10B981]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10B981]" />
-            LIVE SYNC
+            Demo data
           </span>
         </div>
 

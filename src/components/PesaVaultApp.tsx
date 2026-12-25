@@ -490,7 +490,7 @@ export function PesaVaultApp() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#F43F5E]" />
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Jambo, Paisley · Nairobi
+                  Jambo, Paisley · Demo data
                 </p>
               </div>
             </div>
@@ -504,6 +504,7 @@ export function PesaVaultApp() {
                   <LogOut className="h-[16px] w-[16px]" />
                 </button>
               )}
+              {!USE_DB && (
               <button
                   type="button"
                   onClick={resetDemo}
@@ -513,6 +514,7 @@ export function PesaVaultApp() {
                 >
                   <RotateCcw className="h-[16px] w-[16px]" />
                 </button>
+              )}
 
                 <button
                 type="button"
