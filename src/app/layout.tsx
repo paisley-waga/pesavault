@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Manrope, Space_Grotesk, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bodyFont = Manrope({
+  variable: "--font-body",
+  subsets: ["latin"],
+});
+
+const displayFont = Space_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
+  preload: false,
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
@@ -15,7 +21,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "PesaVault — Kenyan Neo-Bank & M-Pesa/Visa Super-App",
   description:
-    "Sleek Kenyan neo-banking with instant M-Pesa transfers, Till & Paybill payments, and an interactive Virtual Visa card.",
+    "A demo wallet and savings app with simulated M-Pesa, Till, Paybill and virtual card features.",
 };
 
 export const viewport: Viewport = {
@@ -28,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${bodyFont.variable} ${displayFont.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full bg-[#090D16] font-sans text-slate-50 selection:bg-[#10B981]/30 selection:text-white">
         {children}
