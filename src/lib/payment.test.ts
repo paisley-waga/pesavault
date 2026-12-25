@@ -16,3 +16,10 @@ describe("parsePayment", () => {
     expect(() => parsePayment({ ...good, mode: "paybill" })).toThrow("account number");
   });
 });
+
+describe("optional recipient name", () => {
+  it("uses the number when the name is blank", () => {
+    const result = parsePayment({ mode: "mpesa", recipientName: "", recipientNumber: "0712345678", amountCents: 10000 });
+    expect(result.recipientName).toBe("0712345678");
+  });
+});

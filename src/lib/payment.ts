@@ -7,11 +7,12 @@ export function parsePayment(body: unknown) {
   const mode = b.mode;
   if (mode !== "mpesa" && mode !== "till" && mode !== "paybill") throw new Error("Unknown payment type");
 
-  const recipientName = text(b.recipientName);
-  if (!recipientName || recipientName.length > 60) throw new Error("Enter a recipient name");
-
   const recipientNumber = text(b.recipientNumber).replace(/[\s-]/g, "");
   if (!/^\+?\d{4,15}$/.test(recipientNumber)) throw new Error("Enter a valid number");
+
+  // The name is optional: fall back to the number.
+  const recipientName = text(b.recipientName) || recipientNumber;
+  if (recipientName.length > 60) throw new Error("Recipient name is too long");
 
   const accountNumber = mode === "paybill" ? text(b.accountNumber) : "";
   if (mode === "paybill" && (!accountNumber || accountNumber.length > 30)) throw new Error("Enter an account number");
