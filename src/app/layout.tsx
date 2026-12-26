@@ -17,12 +17,12 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
-
 export const metadata: Metadata = {
-  title: "PesaVault — Kenyan Neo-Bank & M-Pesa/Visa Super-App",
+  title: "PesaVault — Simulated Wallet & Savings Demo",
   description:
-    "A demo wallet and savings app with simulated M-Pesa, Till, Paybill and virtual card features.",
+    "An independent student demo featuring simulated wallet, savings, M-Pesa-style payments and virtual card interfaces. Not affiliated with Safaricom or Visa.",
 };
+
 
 export const viewport: Viewport = {
   themeColor: "#090D16",

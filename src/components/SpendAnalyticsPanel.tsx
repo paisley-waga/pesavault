@@ -135,7 +135,7 @@ export function SpendAnalyticsPanel({
               {mask(balanceKes)}
             </p>
             <p className="mt-0.5 text-[10.5px] text-slate-500">
-              Instant M-Pesa &amp; Visa
+              Simulated payment balance
             </p>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function SpendAnalyticsPanel({
           Interactive Demo Action
         </p>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-          Trigger an instant M-Pesa deposit or send money inside the phone to watch all metrics recalculate live.
+          Simulate a deposit or transfer inside the demo to watch all metrics recalculate live.
         </p>
 
         <button

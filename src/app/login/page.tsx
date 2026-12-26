@@ -56,9 +56,24 @@ export default function LoginPage() {
         <button type="submit" disabled={busy} className="w-full rounded-xl bg-[#10B981] py-2.5 text-sm font-semibold text-[#090D16] disabled:opacity-60">
           {busy ? "Please wait…" : isNew ? "Create account" : "Log in"}
         </button>
-        <button type="button" onClick={() => { setIsNew(!isNew); setError(""); }} className="w-full text-xs text-slate-400 hover:text-[#10B981]">
+                <button
+          type="button"
+          onClick={() => {
+            setIsNew(!isNew);
+            setError("");
+          }}
+          className="w-full text-xs text-slate-400 hover:text-[#10B981]"
+        >
           {isNew ? "I already have an account" : "Create a new account"}
         </button>
+                        
+        
+                  <a
+          href="/privacy"
+          className="block text-center text-xs text-slate-500 hover:text-[#10B981]"
+        >
+          Privacy Notice
+        </a>
       </form>
     </main>
   );

@@ -585,7 +585,7 @@ export function PesaVaultApp() {
             {/* Subtle Security Footer */}
             <footer className="flex items-center justify-center gap-1.5 pb-2 text-[10.5px] text-slate-500">
               <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-              <span>Demo UI · Simulated M-Pesa &amp; Virtual Visa balances</span>
+              <span>Independent demo · Simulated balances only</span>
             </footer>
           </div>
         </div>

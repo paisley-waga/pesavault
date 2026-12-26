@@ -111,7 +111,7 @@ export function WalletBalanceCard({
             <p className="mt-2 font-mono text-[11px] text-slate-400">
               {currency === "USD"
                 ? `Mid-market rate · 1 USD = KES ${KES_PER_USD.toFixed(2)}`
-                : "M-Pesa Linked · Instant Settlement"}
+                : "Demo wallet · Simulated payments only"}
             </p>
           </div>
 

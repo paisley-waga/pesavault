@@ -227,7 +227,7 @@ export function SendMoneyDrawer({
             </h2>
             <p className="text-xs text-slate-400">
               {receipt
-                ? "Instant M-Pesa settlement complete"
+                ? "Simulated transfer completed successfully"
                 : `Available: ${formatMoney(balanceKes, currency)}`}
             </p>
           </div>
