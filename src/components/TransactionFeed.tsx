@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { formatMoney } from "@/lib/format";
+import { hiddenAmount } from "@/lib/hidden-amount";
 import type { Currency, Transaction } from "@/lib/types";
 
 interface TransactionFeedProps {
@@ -83,7 +84,7 @@ export function TransactionFeed({
   };
 
   const displayAmount = (tx: Transaction) =>
-    balanceVisible ? formatAmount(tx) : `${currency} ••••••`;
+    balanceVisible ? formatAmount(tx) : hiddenAmount(tx.direction, currency);
 
   const amountColor = (tx: Transaction) =>
     tx.direction === "in" ? "text-[#10B981]" : "text-[#F43F5E]";

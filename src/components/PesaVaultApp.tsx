@@ -486,7 +486,7 @@ export function PesaVaultApp() {
           className="pv-scroll flex-1 overflow-y-auto px-4 pb-24 pt-5"
         >
           {/* Header */}
-          <header className="mb-5 flex items-center justify-between">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#10B981]/35 bg-[#121826] shadow-[0_0_24px_-6px_rgba(16,185,129,0.55)]">
                 <Wallet className="h-5 w-5 text-[#10B981]" />
@@ -504,7 +504,7 @@ export function PesaVaultApp() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="ml-auto flex items-center gap-2">
               {USE_DB && (
                 <a href="/insights" className="flex h-10 items-center rounded-full border border-white/10 bg-[#121826]/90 px-3 text-xs font-semibold text-slate-200 hover:border-[#10B981]/40 hover:text-[#10B981]">Insights</a>
               )}
