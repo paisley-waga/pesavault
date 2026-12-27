@@ -98,30 +98,30 @@ export function WalletBalanceCard({
         </div>
 
         {/* Balance Display + Eye Toggle */}
-        <div className="mt-4 flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p
-              className="truncate font-sans text-[32px] font-bold leading-none tracking-tight text-slate-50 tabular-nums"
-              data-testid="wallet-balance"
-            >
-              {balanceVisible
-                ? formatMoney(balanceKes, currency)
-                : formatMaskedMoney(currency)}
-            </p>
-            <p className="mt-2 font-mono text-[11px] text-slate-400">
-              {currency === "USD"
-                ? `Mid-market rate · 1 USD = KES ${KES_PER_USD.toFixed(2)}`
-                : "Demo wallet · Simulated payments only"}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onToggleVisibility}
-            aria-label={balanceVisible ? "Hide balance" : "Show balance"}
-            title={balanceVisible ? "Hide balance" : "Show balance"}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300 transition-colors hover:border-[#10B981]/50 hover:bg-[#10B981]/10 hover:text-[#10B981] active:scale-95"
+       <div className="mt-4 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p
+            className="truncate font-sans text-[32px] font-bold leading-none tracking-tight text-slate-50 tabular-nums"
+            data-testid="wallet-balance"
           >
+            {balanceVisible
+              ? formatMoney(balanceKes, currency)
+              : formatMaskedMoney(currency)}
+          </p>
+          <p className="mt-2 whitespace-nowrap font-mono text-[11px] text-slate-400 sm:text-xs">
+            {currency === "USD"
+              ? `Mid-market rate · 1 USD = KES ${KES_PER_USD.toFixed(2)}`
+              : "Demo wallet · Simulated payments only"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleVisibility}
+          aria-label={balanceVisible ? "Hide balance" : "Show balance"}
+          title={balanceVisible ? "Hide balance" : "Show balance"}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#121826] text-slate-200 transition hover:border-white/20 hover:text-white"
+        >
             {balanceVisible ? (
               <Eye className="h-[18px] w-[18px]" />
             ) : (
