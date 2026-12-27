@@ -88,7 +88,7 @@ export function SpendAnalyticsPanel({
   return (
     <aside
       aria-label="Live Vault Telemetry and Spend Analytics"
-      className="hidden w-full max-w-[440px] flex-col justify-between rounded-[38px] border border-white/[0.09] bg-[#121826]/75 p-6 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl lg:flex lg:h-[min(880px,calc(100dvh-48px))]"
+      className="flex w-full max-w-[430px] flex-col gap-6 rounded-[28px] border border-white/[0.09] bg-[#121826]/75 p-4 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:rounded-[38px] sm:p-6 lg:h-[min(880px,calc(100dvh-48px))] lg:max-w-[440px] lg:justify-between"
     >
       <div className="space-y-5">
         <div className="flex items-center justify-between">

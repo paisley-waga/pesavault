@@ -457,7 +457,7 @@ export function PesaVaultApp() {
         <div className="absolute -right-24 bottom-1/4 h-[380px] w-[380px] rounded-full bg-[#F43F5E]/[0.07] blur-[120px]" />
       </div>
 
-      <div className="relative z-10 flex w-full flex-col items-center justify-center lg:flex-row lg:items-center lg:gap-8 lg:px-6">
+      <div className="relative z-10 flex w-full flex-col items-center justify-center gap-6 overflow-x-clip pb-24 lg:flex-row lg:items-center lg:gap-8 lg:overflow-x-visible lg:px-6 lg:pb-0">
       {/* Centered Mobile-First App Frame */}
       <main className="relative flex min-h-dvh w-full shrink-0 flex-col bg-[#090D16] sm:min-h-[844px] sm:h-[min(880px,calc(100dvh-48px))] sm:max-w-[430px] sm:overflow-hidden sm:rounded-[38px] sm:border sm:border-white/[0.09] sm:shadow-[0_40px_100px_-20px_rgba(0,0,0,0.92)]">
         {/* Toast Notification */}
