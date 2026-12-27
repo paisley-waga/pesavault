@@ -485,69 +485,80 @@ export function PesaVaultApp() {
           ref={scrollContainerRef}
           className="pv-scroll flex-1 overflow-y-auto px-4 pb-24 pt-5"
         >
-          {/* Header */}
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#10B981]/35 bg-[#121826] shadow-[0_0_24px_-6px_rgba(16,185,129,0.55)]">
-                <Wallet className="h-5 w-5 text-[#10B981]" />
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[15px] font-bold tracking-tight text-slate-50">
-                    Pesa<span className="text-[#10B981]">Vault</span>
-                  </span>
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F43F5E]" />
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  {userName ? `Jambo, ${userName} · Demo data` : "Jambo · Demo data"}
-                </p>
-              </div>
+                    {/* Header */}
+      <header className="mb-5 flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-[#10B981]/35 bg-[#121826] shadow-[0_0_24px_-6px_rgba(16,185,129,0.55)] sm:h-10 sm:w-10">
+            <Wallet className="h-[18px] w-[18px] text-[#10B981] sm:h-5 sm:w-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-[14px] font-bold tracking-tight text-slate-50 sm:text-[15px]">
+                Pesa<span className="text-[#10B981]">Vault</span>
+              </span>
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F43F5E]" />
             </div>
+            <p className="truncate text-[10.5px] text-slate-400 sm:text-[11px]">
+              {userName ? `Jambo, ${userName} · Demo` : "Jambo · Demo data"}
+            </p>
+          </div>
+        </div>
 
-            <div className="ml-auto flex items-center gap-2">
-              {USE_DB && (
-                <a href="/insights" className="flex h-10 items-center rounded-full border border-white/10 bg-[#121826]/90 px-3 text-xs font-semibold text-slate-200 hover:border-[#10B981]/40 hover:text-[#10B981]">Insights</a>
-              )}
-              {USE_DB && (
-                <button type="button" onClick={logOut} aria-label="Log out" title="Log out" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 hover:border-[#F43F5E]/40 hover:text-[#F43F5E]">
-                  <LogOut className="h-[16px] w-[16px]" />
-                </button>
-              )}
-              {!USE_DB && (
-              <button
-                  type="button"
-                  onClick={resetDemo}
-                  aria-label="Reset demo balance and transactions"
-                  title="Reset Demo"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-[#F43F5E] active:scale-95"
-                >
-                  <RotateCcw className="h-[16px] w-[16px]" />
-                </button>
-              )}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {USE_DB && (
+            <a
+              href="/insights"
+              className="flex h-8 items-center whitespace-nowrap rounded-full border border-white/10 bg-[#121826]/90 px-2.5 text-[11px] font-semibold text-slate-200 hover:border-[#10B981]/40 hover:text-[#10B981] sm:h-10 sm:px-3 sm:text-xs"
+            >
+              Insights
+            </a>
+          )}
+          {USE_DB && (
+            <button
+              type="button"
+              onClick={logOut}
+              aria-label="Log out"
+              title="Log out"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 hover:border-[#F43F5E]/40 hover:text-[#F43F5E] sm:h-10 sm:w-10"
+            >
+              <LogOut className="h-[15px] w-[15px] sm:h-[16px] sm:w-[16px]" />
+            </button>
+          )}
+          {!USE_DB && (
+            <button
+              type="button"
+              onClick={resetDemo}
+              aria-label="Reset demo balance and transactions"
+              title="Reset Demo"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-[#F43F5E] active:scale-95 sm:h-10 sm:w-10"
+            >
+              <RotateCcw className="h-[15px] w-[15px] sm:h-[16px] sm:w-[16px]" />
+            </button>
+          )}
 
-                <button
-                type="button"
-                onClick={() => {
-                  setAlertsOpen(true);
-                  setHasUnreadAlerts(false);
-                }}
-                aria-label="Open alerts"
-                className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-white active:scale-95"
-              >
-                <Bell className="h-[18px] w-[18px]" />
-                {hasUnreadAlerts && (
-                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#F43F5E] shadow-[0_0_8px_#F43F5E]" />
-                )}
-              </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAlertsOpen(true);
+              setHasUnreadAlerts(false);
+            }}
+            aria-label="Open alerts"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-white active:scale-95 sm:h-10 sm:w-10"
+          >
+            <Bell className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px]" />
+            {hasUnreadAlerts && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#F43F5E] ring-2 ring-[#121826] shadow-[0_0_8px_#F43F5E] sm:right-2 sm:top-2" />
+            )}
+          </button>
 
-              <div
-                aria-label="Profile initials PW"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#10B981]/30 bg-gradient-to-br from-[#10B981]/25 to-[#F43F5E]/20 text-xs font-bold tracking-wider text-slate-50"
-              >
-                PW
-              </div>
-            </div>
-          </header>
+          <div
+            aria-label="Profile initials PW"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#10B981]/30 bg-gradient-to-br from-[#10B981]/25 to-[#F43F5E]/20 text-[10.5px] font-bold tracking-wider text-slate-50 sm:h-10 sm:w-10 sm:text-xs"
+          >
+            PW
+          </div>
+        </div>
+      </header>
 
           {/* Main Sections */}
           <div className="space-y-6">
