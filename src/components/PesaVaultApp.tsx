@@ -46,6 +46,7 @@ type NavTab = "home" | "card" | "activity";
 
 const USE_DB = process.env.NEXT_PUBLIC_USE_DB === "1";
 const STORAGE_KEY = USE_DB ? "pesavault_state_db_v1" : "pesavault_state_v1";
+const ALERTS_READ_KEY = `${STORAGE_KEY}_alerts_read`;
 
 export function PesaVaultApp() {
   const [balanceKes, setBalanceKes] = useState<number>(INITIAL_BALANCE_KES);
@@ -58,7 +59,14 @@ export function PesaVaultApp() {
   const [transactions, setTransactions] =
     useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [alerts] = useState(INITIAL_ALERTS);
-  const [hasUnreadAlerts, setHasUnreadAlerts] = useState<boolean>(true);
+  const [hasUnreadAlerts, setHasUnreadAlerts] = useState<boolean>(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      return window.localStorage.getItem(ALERTS_READ_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
 
   const [sendOpen, setSendOpen] = useState<boolean>(false);
   const [sendInitialMode, setSendInitialMode] = useState<SendMode>("mpesa");
@@ -201,6 +209,12 @@ export function PesaVaultApp() {
   const resetDemo = useCallback(() => {
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      try {
+        window.localStorage.removeItem(ALERTS_READ_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      setHasUnreadAlerts(true);
     } catch {
       // Ignore storage errors
     }
@@ -540,7 +554,12 @@ export function PesaVaultApp() {
             type="button"
             onClick={() => {
               setAlertsOpen(true);
-              setHasUnreadAlerts(false);
+    setHasUnreadAlerts(false);
+    try {
+      window.localStorage.setItem(ALERTS_READ_KEY, "1");
+    } catch {
+      // Ignore storage quota errors
+    }
             }}
             aria-label="Open alerts"
             className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-[#121826]/90 text-slate-200 transition-colors hover:border-[#F43F5E]/40 hover:text-white active:scale-95 sm:h-10 sm:w-10"
