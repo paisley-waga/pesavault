@@ -610,42 +610,42 @@ export function PesaVaultApp() {
             </button>
 
             <button
-              type="button"
-              onClick={() => scrollToSection("card")}
-              className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
-                activeTab === "card"
-                  ? "text-[#F43F5E]"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              <CreditCard className="h-[19px] w-[19px]" />
-              <span>Visa Card</span>
-            </button>
+          type="button"
+          onClick={() => scrollToSection("card")}
+          className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
+            activeTab === "card"
+              ? "text-[#F43F5E]"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <CreditCard className="h-[19px] w-[19px]" />
+          <span>Visa Card</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => openSend("mpesa")}
-              className="flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-semibold text-[#10B981] transition-transform active:scale-95"
-            >
-              <span className="flex h-6 w-10 items-center justify-center rounded-full bg-[#10B981] text-[#090D16] shadow-[0_0_16px_rgba(16,185,129,0.55)]">
-                <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
-              </span>
-              <span>Send</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => openSend("mpesa")}
+          className="flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium text-slate-300 transition-colors hover:text-white active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60"
+        >
+          <span className="flex h-6 w-10 items-center justify-center rounded-full border border-white/15 bg-[#121826] text-slate-200">
+            <ArrowUpRight className="h-4 w-4 stroke-[2]" />
+          </span>
+          <span>Send</span>
+        </button>
 
-            <button
-              type="button"
-              onClick={() => scrollToSection("activity")}
-              className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
-                activeTab === "activity"
-                  ? "text-[#10B981]"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              <Activity className="h-[19px] w-[19px]" />
-              <span>Activity</span>
-            </button>
-          </div>
+        <button
+          type="button"
+          onClick={() => scrollToSection("activity")}
+          className={`flex flex-col items-center gap-1 rounded-2xl py-1 text-[10.5px] font-medium transition-colors ${
+            activeTab === "activity"
+              ? "text-[#10B981]"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+        >
+          <Activity className="h-[19px] w-[19px]" />
+          <span>Activity</span>
+        </button>
+      </div>
         </nav>
 
         {/* Bottom Drawers */}
