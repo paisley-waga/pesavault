@@ -107,8 +107,29 @@ export function PesaVaultApp() {
     } catch {
       // Ignore malformed storage
     }
-    setIsHydrated(true);
-  }, []);
+    try {
+  if (window.localStorage.getItem(ALERTS_READ_KEY) === "1") {
+    setHasUnreadAlerts(false);
+  }
+} catch {
+  // Ignore storage errors
+}
+setIsHydrated(true);
+}, []);
+
+useEffect(() => {
+const syncAlertsRead = () => {
+  try {
+    if (window.localStorage.getItem(ALERTS_READ_KEY) === "1") {
+      setHasUnreadAlerts(false);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+};
+window.addEventListener("focus", syncAlertsRead);
+return () => window.removeEventListener("focus", syncAlertsRead);
+}, []);
 
   useEffect(() => {
     if (!isHydrated) return;
