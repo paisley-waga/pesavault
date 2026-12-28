@@ -145,7 +145,7 @@ export function SpendAnalyticsPanel({
             <span className="font-semibold text-slate-200">
               Spend Rail Distribution
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs text-slate-300 tabular-nums">
               {mask(totalOutflowKes)} total out
             </span>
           </div>
@@ -178,7 +178,7 @@ export function SpendAnalyticsPanel({
             <span className="text-xs font-semibold text-slate-200">
               Top Outflow Categories
             </span>
-            <span className="text-[10.5px] text-slate-400">Auto-updated</span>
+            <span className="text-xs text-slate-300">Auto-updated</span>
           </div>
 
           <div className="space-y-3">
@@ -188,7 +188,7 @@ export function SpendAnalyticsPanel({
                   <span className="font-medium text-slate-300">{cat.label}</span>
                   <span className="font-semibold text-slate-100">
                     {mask(cat.amount)}{" "}
-                    <span className="text-[10.5px] text-slate-400">
+                    <span className="text-xs text-slate-300 tabular-nums">
                       ({cat.pct}%)
                     </span>
                   </span>

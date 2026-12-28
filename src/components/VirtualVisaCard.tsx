@@ -323,13 +323,13 @@ export function VirtualVisaCard({ currency, lockSignal = 0, onRequestPin, onNoti
       {/* Compact Card Control Strip */}
       <div className="pv-glass flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Monthly limit used</span>
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="text-slate-300">Monthly limit used</span>
             <span className="font-semibold text-slate-200 tabular-nums">
               {formatMoney(VIRTUAL_CARD.monthlySpentKes, currency, {
                 compact: currency === "KES",
               })}{" "}
-              <span className="text-slate-500">({spendRatio}%)</span>
+              <span className="text-slate-300 tabular-nums">({spendRatio}%)</span>
             </span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
@@ -343,7 +343,7 @@ export function VirtualVisaCard({ currency, lockSignal = 0, onRequestPin, onNoti
         <button
           type="button"
           onClick={handleToggleFreeze}
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-[11px] font-semibold transition-all active:scale-95 ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
             isFrozen
               ? "border-[#10B981]/40 bg-[#10B981]/15 text-[#10B981] hover:bg-[#10B981]/25"
               : "border-[#F43F5E]/35 bg-[#F43F5E]/10 text-[#F43F5E] hover:bg-[#F43F5E]/20"

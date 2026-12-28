@@ -137,7 +137,7 @@ export function WalletBalanceCard({
               <TrendingUp className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-300">
                 Inflows
               </p>
               <p className="truncate text-xs font-semibold text-[#10B981] tabular-nums">
@@ -146,7 +146,7 @@ export function WalletBalanceCard({
                       signed: "in",
                       compact: currency === "KES",
                     })
-                  : "••••••"}
+                  : <span className="tracking-[0.22em] text-slate-100">••••••</span>}
               </p>
             </div>
           </div>
@@ -156,7 +156,7 @@ export function WalletBalanceCard({
               <TrendingDown className="h-3.5 w-3.5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-300">
                 Spend
               </p>
               <p className="truncate text-xs font-semibold text-[#F43F5E] tabular-nums">

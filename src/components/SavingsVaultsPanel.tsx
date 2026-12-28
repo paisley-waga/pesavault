@@ -28,9 +28,9 @@ export function SavingsVaultsPanel({ currency, balanceKes, vaults, onDepositVaul
           <div className="flex items-center gap-1.5">
             <PiggyBank className="h-4 w-4 text-[#10B981]" />
             <h2 className="text-sm font-semibold tracking-tight text-slate-100">MMF Lock Savings</h2>
-            <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 text-[10px] font-semibold text-[#10B981]">~12.4% p.a.</span>
+            <span className="rounded-full border border-[#10B981]/30 bg-[#10B981]/10 px-2 py-0.5 text-[11px] font-semibold text-[#10B981]">~12.4% p.a.</span>
           </div>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-300">
             Locked: <span className="font-semibold text-slate-200 tabular-nums">{formatMoney(totalSaved, currency)}</span> · Est. Yield: <span className="font-semibold text-[#10B981] tabular-nums">+{formatMoney(annualYield, currency)}/yr</span>
           </p>
         </div>
