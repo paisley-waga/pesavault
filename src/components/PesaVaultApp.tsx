@@ -726,18 +726,22 @@ return () => window.removeEventListener("focus", syncAlertsRead);
           alerts={alerts}
           onClose={() => setAlertsOpen(false)}
         />
-            <PricingTiersPanel />
       </main>
 
-      <SpendAnalyticsPanel
-        transactions={transactions}
-        balanceKes={balanceKes}
-        currency={currency}
-        balanceVisible={balanceVisible}
-        totalInflowKes={totalInflowKes}
-        totalOutflowKes={totalOutflowKes}
-        onSimulateDeposit={handleSimulateDeposit}
-      />
+      <div className="flex w-full max-w-[430px] flex-col gap-6 lg:max-w-xl">
+        <SpendAnalyticsPanel
+          transactions={transactions}
+          balanceKes={balanceKes}
+          currency={currency}
+          balanceVisible={balanceVisible}
+          totalInflowKes={totalInflowKes}
+          totalOutflowKes={totalOutflowKes}
+          onSimulateDeposit={handleSimulateDeposit}
+        />
+        <div className="hidden lg:block">
+          <PricingTiersPanel />
+        </div>
+      </div>
       </div>
     </div>
   );
