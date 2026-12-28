@@ -71,7 +71,48 @@ const PRICING_TIERS: PricingTier[] = [
   },
 ];
 
+type BillingPreviewState =
+  | "idle"
+  | "checkout"
+  | "confirmed"
+  | "cancelled"
+  | "network_error"
+  | "payment_failed"
+  | "on_hold";
+
+const PREVIEW_MESSAGES: Record<
+  Exclude<BillingPreviewState, "idle" | "checkout">,
+  { title: string; detail: string; tone: string }
+> = {
+  confirmed: {
+    title: "Payment confirmed",
+    detail: "Simulated preview unlocked (ref PV-DEMO-04).",
+    tone: "border-[#10B981]/40 bg-[#10B981]/10 text-[#10B981]",
+  },
+  cancelled: {
+    title: "Payment cancelled. Nothing was taken",
+    detail: "Your selected tier is still active for another try.",
+    tone: "border-white/15 bg-white/5 text-slate-200",
+  },
+  network_error: {
+    title: "Can't reach payments. Try again",
+    detail: "Simulated checkout gateway timeout.",
+    tone: "border-[#F43F5E]/40 bg-[#F43F5E]/10 text-[#F43F5E]",
+  },
+  payment_failed: {
+    title: "Your payment failed",
+    detail: "Simulated card decline; retry or switch tiers.",
+    tone: "border-[#F43F5E]/40 bg-[#F43F5E]/10 text-[#F43F5E]",
+  },
+  on_hold: {
+    title: "Your account is on hold",
+    detail: "Read-only demo preview while billing state is paused.",
+    tone: "border-amber-400/40 bg-amber-400/10 text-amber-200",
+  },
+};
+
 export function PricingTiersPanel() {
+  const [previewState, setPreviewState] = useState<BillingPreviewState>("idle");
   const [selectedId, setSelectedId] = useState<PricingTier["id"]>("virtual");
   const activeTier =
     PRICING_TIERS.find((t) => t.id === selectedId) ?? PRICING_TIERS[1];
@@ -191,6 +232,83 @@ export function PricingTiersPanel() {
             </button>
           );
         })}
+      </div>
+
+      {/* Simulated billing preview states (1, 2, 4, 5, 7, 12, 16) */}
+      <div className="space-y-2.5 rounded-xl border border-white/10 bg-[#090D16]/70 p-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium text-slate-200">
+            Simulated checkout states
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPreviewState("checkout")}
+              className="rounded-lg border border-white/15 px-2.5 py-1 text-slate-200 hover:border-white/30"
+            >
+              Going to checkout
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewState("confirmed")}
+              className="rounded-lg border border-[#10B981]/40 px-2.5 py-1 text-[#10B981]"
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewState("cancelled")}
+              className="rounded-lg border border-white/15 px-2.5 py-1 text-slate-300"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewState("network_error")}
+              className="rounded-lg border border-[#F43F5E]/40 px-2.5 py-1 text-[#F43F5E]"
+            >
+              Network error
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewState("payment_failed")}
+              className="rounded-lg border border-[#F43F5E]/40 px-2.5 py-1 text-[#F43F5E]"
+            >
+              Failed
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewState("on_hold")}
+              className="rounded-lg border border-amber-400/40 px-2.5 py-1 text-amber-200"
+            >
+              On hold
+            </button>
+          </div>
+        </div>
+        {previewState === "checkout" && (
+          <div className="rounded-lg border border-white/15 bg-[#121826] px-3 py-2 text-slate-200">
+            Going to checkout… (simulated preview, no charge)
+          </div>
+        )}
+        {previewState !== "idle" && previewState !== "checkout" && (
+          <div
+            className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${PREVIEW_MESSAGES[previewState].tone}`}
+          >
+            <div>
+              <p className="font-medium">{PREVIEW_MESSAGES[previewState].title}</p>
+              <p className="text-[11px] opacity-90">
+                {PREVIEW_MESSAGES[previewState].detail}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPreviewState("idle")}
+              className="rounded border border-current/30 px-2 py-0.5 text-[11px]"
+            >
+              Reset
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Active tier disclosure */}
