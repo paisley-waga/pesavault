@@ -21,6 +21,18 @@ export const metadata: Metadata = {
   title: "PesaVault: Simulated Wallet & Savings Demo",
   description:
     "An independent student demo featuring simulated wallet, savings, M-Pesa-style payments and virtual card interfaces. Not affiliated with Safaricom or Visa.",
+  openGraph: {
+    title: "PesaVault: Simulated Wallet & Savings Demo",
+    description:
+      "An independent student demo featuring simulated wallet, savings, M-Pesa-style payments and virtual card interfaces. Not affiliated with Safaricom or Visa.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "PesaVault: Simulated Wallet & Savings Demo",
+    description:
+      "An independent student demo featuring simulated wallet, savings, M-Pesa-style payments and virtual card interfaces. Not affiliated with Safaricom or Visa.",
+  },
 };
 
 

@@ -176,3 +176,19 @@ h3,
 .tabular-nums {
   font-family: var(--font-display), sans-serif;
 }
+
+/* PesaVault polish: tabular/slashed figures, svh safety, horizontal overflow guard */
+@layer base {
+  html,
+  body {
+    max-width: 100vw;
+    overflow-x: hidden;
+    min-height: 100svh;
+    background-color: #090D16;
+  }
+
+  .font-mono,
+  [data-numeric="true"] {
+    font-variant-numeric: slashed-zero tabular-nums;
+  }
+}
