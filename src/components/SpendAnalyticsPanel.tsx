@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import {
   BarChart3,
   CheckCircle2,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -209,7 +208,7 @@ export function SpendAnalyticsPanel({
 
       <div className="rounded-2xl border border-[#10B981]/25 bg-gradient-to-br from-[#10B981]/12 via-[#090D16] to-[#F43F5E]/10 p-4">
         <p className="flex items-center gap-1.5 text-xs font-bold text-slate-100">
-          <Sparkles className="h-3.5 w-3.5 text-[#10B981]" />
+          <TrendingUp className="h-3.5 w-3.5 text-[#10B981]" />
           Interactive Demo Action
         </p>
         <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
