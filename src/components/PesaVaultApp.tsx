@@ -33,6 +33,7 @@ import { TransactionFeed } from "./TransactionFeed";
 import { SendMoneyDrawer } from "./SendMoneyDrawer";
 import { ReceiveSheet } from "./ReceiveSheet";
 import { AlertsDrawer } from "./AlertsDrawer";
+import { PricingTiersPanel } from "./PricingTiersPanel";
 import { SpendAnalyticsPanel } from "./SpendAnalyticsPanel";
 import { VaultPinModal } from "./VaultPinModal";
 
@@ -725,6 +726,7 @@ return () => window.removeEventListener("focus", syncAlertsRead);
           alerts={alerts}
           onClose={() => setAlertsOpen(false)}
         />
+            <PricingTiersPanel />
       </main>
 
       <SpendAnalyticsPanel
