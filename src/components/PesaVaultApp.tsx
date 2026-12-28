@@ -738,7 +738,7 @@ return () => window.removeEventListener("focus", syncAlertsRead);
           totalOutflowKes={totalOutflowKes}
           onSimulateDeposit={handleSimulateDeposit}
         />
-        <div className="hidden lg:block">
+        <div className="pb-24 lg:pb-0">
           <PricingTiersPanel />
         </div>
       </div>
