@@ -118,7 +118,7 @@ export function TransactionFeed({
       onNotify(`Receipt ${tx.reference} copied`, "mint");
     } catch {
       closeReceipt();
-      onNotify("Could not copy receipt — check clipboard permissions", "coral");
+      onNotify("Could not copy receipt - check clipboard permissions", "coral");
     }
   };
 

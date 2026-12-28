@@ -119,7 +119,7 @@ export function VaultPinModal({
         <p className="mb-4 text-center text-[11px] font-medium">
           {error ? (
             <span className="text-[#F43F5E]">
-              Incorrect PIN — try Demo PIN: 2540
+              Incorrect PIN: try Demo PIN: 2540
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/25 bg-[#10B981]/10 px-2.5 py-0.5 text-[#10B981]">

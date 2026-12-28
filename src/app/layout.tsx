@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "PesaVault — Simulated Wallet & Savings Demo",
+  title: "PesaVault: Simulated Wallet & Savings Demo",
   description:
     "An independent student demo featuring simulated wallet, savings, M-Pesa-style payments and virtual card interfaces. Not affiliated with Safaricom or Visa.",
 };
