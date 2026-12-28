@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: .
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,8 +25,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck
-        run: npx tsc --noEmit
+      - name: Typegen & Typecheck
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/pesavault_ci"
+        run: npx next typegen && npx tsc --noEmit
 
       - name: Unit & regression tests
         run: npx vitest run
